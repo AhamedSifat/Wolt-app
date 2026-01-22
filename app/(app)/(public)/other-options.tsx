@@ -7,8 +7,14 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import AppleAuthButton from '@/components/auth/AppleAuthButton';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import useUserStore from '@/hooks/use-userstore';
 
 export default function OtherOptions() {
+  const { setIsGuest } = useUserStore();
+
+  const continueAsGuest = () => {
+    setIsGuest(true);
+  };
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -36,7 +42,10 @@ export default function OtherOptions() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(400)}>
-          <TouchableOpacity style={styles.otherButton}>
+          <TouchableOpacity
+            style={styles.otherButton}
+            onPress={continueAsGuest}
+          >
             <Text style={styles.otherButtonText}>Continue as guest</Text>
           </TouchableOpacity>
         </Animated.View>
