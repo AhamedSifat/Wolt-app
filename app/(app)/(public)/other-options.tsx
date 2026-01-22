@@ -1,13 +1,13 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Colors, Fonts } from '@/constants/theme';
-import { router } from 'expo-router';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import AppleAuthButton from '@/components/auth/AppleAuthButton';
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import { Colors, Fonts } from '@/constants/theme';
 import useUserStore from '@/hooks/use-userstore';
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function OtherOptions() {
   const { setIsGuest } = useUserStore();
