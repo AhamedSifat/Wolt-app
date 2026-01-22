@@ -1,5 +1,6 @@
 import AppleAuthButton from '@/components/auth/AppleAuthButton';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import SmoothInfiniteScroll from '@/components/SmoothInfiniteScroll';
 import { Fonts } from '@/constants/theme';
 import {
   Text,
@@ -17,7 +18,17 @@ export default function Index() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.infiniteScrollContainer}></View>
+      <View style={styles.infiniteScrollContainer}>
+        <View>
+          <SmoothInfiniteScroll scrollDirection='down' iconSet='set1' />
+        </View>
+        <View>
+          <SmoothInfiniteScroll scrollDirection='up' iconSet='set2' />
+        </View>
+        <View>
+          <SmoothInfiniteScroll scrollDirection='down' iconSet='set3' />
+        </View>
+      </View>
 
       <View style={styles.contentContainer}>
         <Image
@@ -65,6 +76,11 @@ const styles = StyleSheet.create({
   },
   infiniteScrollContainer: {
     flex: 0.8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    overflow: 'hidden',
   },
   contentContainer: {
     flex: 1,
