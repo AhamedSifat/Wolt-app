@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Link } from 'expo-router';
 
 export default function Index() {
   const openWebBrowser = () => {
@@ -59,9 +60,11 @@ export default function Index() {
             <AppleAuthButton />
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(300)}>
-            <TouchableOpacity style={styles.otherOptionsButton}>
-              <Text style={styles.otherOptionsText}>Other options</Text>
-            </TouchableOpacity>
+            <Link href='/(app)/(public)/other-options' asChild>
+              <TouchableOpacity style={styles.otherOptionsButton}>
+                <Text style={styles.otherOptionsText}>Other options</Text>
+              </TouchableOpacity>
+            </Link>
           </Animated.View>
         </View>
 

@@ -34,7 +34,7 @@ const iconDataSets = {
 const ITEM_HEIGHT = 160;
 const GAP = 10;
 const ITEM_WITH_GAP = ITEM_HEIGHT + GAP;
-const SCROLL_SPEED = 30; // pixels per second
+const SCROLL_SPEED = 20; // pixels per second
 
 interface SmoothInfiniteScrollProps {
   scrollDirection?: 'up' | 'down';
