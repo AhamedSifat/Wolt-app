@@ -87,6 +87,7 @@ export default function SmoothInfiniteScroll({
       scrollY.value = singleSetHeight;
       scrollTo(scrollRef, 0, singleSetHeight, false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollDirection, iconSet]);
 
   return (

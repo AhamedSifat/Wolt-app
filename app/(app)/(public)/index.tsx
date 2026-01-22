@@ -11,6 +11,8 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+
 export default function Index() {
   const openWebBrowser = () => {
     Linking.openURL('https://sex.com');
@@ -28,6 +30,16 @@ export default function Index() {
         <View>
           <SmoothInfiniteScroll scrollDirection='down' iconSet='set3' />
         </View>
+        <LinearGradient
+          colors={['transparent', '#fff']}
+          style={{
+            position: 'absolute',
+            height: 200,
+            left: 0,
+            bottom: 0,
+            right: 0,
+          }}
+        />
       </View>
 
       <View style={styles.contentContainer}>
