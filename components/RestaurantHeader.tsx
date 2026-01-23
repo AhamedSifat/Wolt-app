@@ -111,9 +111,11 @@ const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
         </Link>
 
         <View style={styles.rightIcons}>
-          <TouchableOpacity style={styles.iconButton}>
-            <Ionicons name='filter' size={20} />
-          </TouchableOpacity>
+          <Link href={'/(app)/(auth)/(modal)/filter'} asChild>
+            <TouchableOpacity style={styles.iconButton}>
+              <Ionicons name='filter' size={20} />
+            </TouchableOpacity>
+          </Link>
 
           <TouchableOpacity style={styles.iconButton}>
             <Ionicons name='map-outline' size={20} />
@@ -136,9 +138,11 @@ const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
           </Link>
         </View>
         <View style={styles.rightIcons}>
-          <TouchableOpacity style={styles.iconButton}>
-            <Ionicons name='filter' size={20} />
-          </TouchableOpacity>
+          <Link href={'/(app)/(auth)/(modal)/filter'} asChild>
+            <TouchableOpacity style={styles.iconButton}>
+              <Ionicons name='filter' size={20} />
+            </TouchableOpacity>
+          </Link>
         </View>
       </Animated.View>
     </Animated.View>

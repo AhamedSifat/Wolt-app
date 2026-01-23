@@ -1,3 +1,4 @@
+import { Colors } from '@/constants/theme';
 import { Stack } from 'expo-router';
 
 const Layout = () => {
@@ -14,6 +15,21 @@ const Layout = () => {
           headerShadowVisible: false,
           sheetCornerRadius: 16,
           sheetGrabberVisible: true,
+        }}
+      />
+
+      <Stack.Screen
+        name='(modal)/filter'
+        options={{
+          presentation: 'formSheet',
+          sheetAllowedDetents: [0.8],
+          title: '',
+          headerShadowVisible: false,
+          sheetCornerRadius: 16,
+          sheetGrabberVisible: true,
+          contentStyle: {
+            backgroundColor: Colors.background,
+          },
         }}
       />
     </Stack>
