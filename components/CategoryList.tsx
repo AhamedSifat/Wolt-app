@@ -67,14 +67,14 @@ const styles = StyleSheet.create({
   },
   seeAll: {
     fontSize: 14,
-    color: Colors.secondary,
+    color: Colors.dark,
     fontWeight: '600',
   },
   seeAllButton: {
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 20,
-    backgroundColor: '#FFF5F0',
+    backgroundColor: '#ffede4ff',
   },
   categoriesList: {
     gap: 12,
