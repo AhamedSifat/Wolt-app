@@ -7,6 +7,7 @@ import Animated, {
   interpolate,
   SharedValue,
   useAnimatedStyle,
+  useAnimatedProps,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,6 +21,7 @@ const SCOLL_THRESHOLD = 60;
 const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
   const insets = useSafeAreaInsets();
 
+  // Header 1 animation (top)
   const header1Style = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
@@ -35,12 +37,10 @@ const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
       Extrapolation.CLAMP,
     );
 
-    return {
-      opacity,
-      transform: [{ translateY }],
-    };
+    return { opacity, transform: [{ translateY }] };
   });
 
+  // Header 2 animation (scrolled)
   const header2Style = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
@@ -56,12 +56,10 @@ const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
       Extrapolation.CLAMP,
     );
 
-    return {
-      opacity,
-      transform: [{ translateY }],
-    };
+    return { opacity, transform: [{ translateY }] };
   });
 
+  // Shadow
   const shadowStyle = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
@@ -76,12 +74,32 @@ const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
     };
   });
 
+  // Pointer Events Fix
+  const header1Pointer = useAnimatedProps(
+    () =>
+      ({
+        pointerEvents:
+          scrollOffset.value < SCOLL_THRESHOLD * 0.5 ? 'auto' : 'none',
+      }) as any,
+  );
+
+  const header2Pointer = useAnimatedProps(
+    () =>
+      ({
+        pointerEvents:
+          scrollOffset.value > SCOLL_THRESHOLD * 0.4 ? 'auto' : 'none',
+      }) as any,
+  );
+
   return (
     <Animated.View
       style={[styles.headerContainer, shadowStyle, { paddingTop: insets.top }]}
     >
       {/* Header 1 */}
-      <Animated.View style={[styles.header1, header1Style]}>
+      <Animated.View
+        animatedProps={header1Pointer}
+        style={[styles.header1, header1Style]}
+      >
         <Link href={'/(app)/(auth)/(modal)/location'} asChild>
           <TouchableOpacity style={styles.locationButton}>
             <View style={styles.locationButtonIcon}>
@@ -104,7 +122,10 @@ const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
       </Animated.View>
 
       {/* Header 2 */}
-      <Animated.View style={[styles.header2, header2Style]}>
+      <Animated.View
+        animatedProps={header2Pointer}
+        style={[styles.header2, header2Style]}
+      >
         <View style={styles.centerContent}>
           <Text style={styles.titleSmall}>{title}</Text>
           <Link href={'/(app)/(auth)/(modal)/location'} asChild>
@@ -123,6 +144,8 @@ const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
     </Animated.View>
   );
 };
+
+export default RestaurantHeader;
 
 const styles = StyleSheet.create({
   headerContainer: {
@@ -186,7 +209,7 @@ const styles = StyleSheet.create({
   },
   titleSmall: {
     fontSize: 16,
-    fontWeight: 700,
+    fontWeight: '700',
     marginBottom: 2,
   },
   locationSmall: {
@@ -199,4 +222,3 @@ const styles = StyleSheet.create({
     color: Colors.muted,
   },
 });
-export default RestaurantHeader;
