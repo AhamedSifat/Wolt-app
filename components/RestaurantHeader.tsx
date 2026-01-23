@@ -1,11 +1,12 @@
 import { Colors } from '@/constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Link } from 'expo-router';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
+  Extrapolation,
+  interpolate,
   SharedValue,
   useAnimatedStyle,
-  interpolate,
-  Extrapolation,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,27 +15,23 @@ interface RestaurantHeaderProps {
   scrollOffset: SharedValue<number>;
 }
 
-const SCROLL_THRESHOLD = 100;
+const SCOLL_THRESHOLD = 60;
 
-export default function RestaurantHeader({
-  title,
-  scrollOffset,
-}: RestaurantHeaderProps) {
+const RestaurantHeader = ({ title, scrollOffset }: RestaurantHeaderProps) => {
   const insets = useSafeAreaInsets();
 
-  // Animated styles for header1 (initial state)
-  const header1AnimatedStyle = useAnimatedStyle(() => {
+  const header1Style = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
-      [0, SCROLL_THRESHOLD],
+      [0, SCOLL_THRESHOLD * 0.6],
       [1, 0],
       Extrapolation.CLAMP,
     );
 
     const translateY = interpolate(
       scrollOffset.value,
-      [0, SCROLL_THRESHOLD],
-      [0, -20],
+      [0, SCOLL_THRESHOLD * 0.6],
+      [0, -10],
       Extrapolation.CLAMP,
     );
 
@@ -44,19 +41,18 @@ export default function RestaurantHeader({
     };
   });
 
-  // Animated styles for header2 (scrolled state)
-  const header2AnimatedStyle = useAnimatedStyle(() => {
+  const header2Style = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
-      [0, SCROLL_THRESHOLD],
+      [SCOLL_THRESHOLD * 0.3, SCOLL_THRESHOLD],
       [0, 1],
       Extrapolation.CLAMP,
     );
 
     const translateY = interpolate(
       scrollOffset.value,
-      [0, SCROLL_THRESHOLD],
-      [20, 0],
+      [SCOLL_THRESHOLD * 0.3, SCOLL_THRESHOLD],
+      [-10, 0],
       Extrapolation.CLAMP,
     );
 
@@ -66,37 +62,35 @@ export default function RestaurantHeader({
     };
   });
 
-  // Animated background with shadow
-  const headerContainerStyle = useAnimatedStyle(() => {
-    const shadowOpacity = interpolate(
+  const shadowStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(
       scrollOffset.value,
-      [0, SCROLL_THRESHOLD],
-      [0, 0.1],
+      [0, SCOLL_THRESHOLD],
+      [0, 1],
       Extrapolation.CLAMP,
     );
 
     return {
-      shadowOpacity,
+      shadowOpacity: opacity * 0.1,
+      elevation: opacity * 4,
     };
   });
 
   return (
     <Animated.View
-      style={[
-        styles.headerContainer,
-        { paddingTop: insets.top },
-        headerContainerStyle,
-      ]}
+      style={[styles.headerContainer, shadowStyle, { paddingTop: insets.top }]}
     >
-      {/* Header 1 - Initial state */}
-      <Animated.View style={[styles.header1, header1AnimatedStyle]}>
-        <TouchableOpacity style={styles.locationButton}>
-          <View style={styles.locationButtonIcon}>
-            <Ionicons name='business-outline' size={16} />
-          </View>
-          <Text style={styles.locationText}>Münster</Text>
-          <Ionicons name='chevron-down' size={16} />
-        </TouchableOpacity>
+      {/* Header 1 */}
+      <Animated.View style={[styles.header1, header1Style]}>
+        <Link href={'/(app)/(auth)/(modal)/location'} asChild>
+          <TouchableOpacity style={styles.locationButton}>
+            <View style={styles.locationButtonIcon}>
+              <Ionicons name='business-outline' size={16} />
+            </View>
+            <Text style={styles.locationText}>Münster</Text>
+            <Ionicons name='chevron-down' size={16} />
+          </TouchableOpacity>
+        </Link>
 
         <View style={styles.rightIcons}>
           <TouchableOpacity style={styles.iconButton}>
@@ -109,14 +103,16 @@ export default function RestaurantHeader({
         </View>
       </Animated.View>
 
-      {/* Header 2 - Scrolled state */}
-      <Animated.View style={[styles.header2, header2AnimatedStyle]}>
+      {/* Header 2 */}
+      <Animated.View style={[styles.header2, header2Style]}>
         <View style={styles.centerContent}>
           <Text style={styles.titleSmall}>{title}</Text>
-          <TouchableOpacity style={styles.locationSmall}>
-            <Text style={styles.locationSmallText}>Münster</Text>
-            <Ionicons name='chevron-down' size={14} />
-          </TouchableOpacity>
+          <Link href={'/(app)/(auth)/(modal)/location'} asChild>
+            <TouchableOpacity style={styles.locationSmall}>
+              <Text style={styles.locationSmallText}>Münster</Text>
+              <Ionicons name='chevron-down' size={14} />
+            </TouchableOpacity>
+          </Link>
         </View>
         <View style={styles.rightIcons}>
           <TouchableOpacity style={styles.iconButton}>
@@ -126,7 +122,7 @@ export default function RestaurantHeader({
       </Animated.View>
     </Animated.View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   headerContainer: {
@@ -134,27 +130,27 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    zIndex: 100,
     backgroundColor: '#FFF5F0',
+    zIndex: 100,
   },
   header1: {
+    paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 12,
-    paddingHorizontal: 16,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   header2: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    paddingVertical: 12,
     paddingHorizontal: 16,
+    paddingVertical: 12,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   locationText: {
     fontSize: 14,
@@ -190,7 +186,7 @@ const styles = StyleSheet.create({
   },
   titleSmall: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: 700,
     marginBottom: 2,
   },
   locationSmall: {
@@ -203,3 +199,4 @@ const styles = StyleSheet.create({
     color: Colors.muted,
   },
 });
+export default RestaurantHeader;

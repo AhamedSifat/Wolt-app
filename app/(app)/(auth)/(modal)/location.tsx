@@ -1,82 +1,120 @@
 import { Colors, Fonts } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const Page = () => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Location</Text>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.title}>Location</Text>
 
-      {/* Use Current Location */}
-      <TouchableOpacity style={styles.locationItem}>
-        <View style={styles.locationItemIcon}>
-          <Ionicons name='locate-outline' size={18} color='#000' />
-        </View>
-        <Text style={styles.locationText}>Use my current location</Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.closeButton}
+          onPress={() => router.back()}
+        >
+          <Ionicons name='close-sharp' size={24} color='#000' />
+        </TouchableOpacity>
+      </View>
 
-      {/* Saved Addresses */}
-      <TouchableOpacity style={styles.locationItem}>
-        <View style={styles.locationItemIcon}>
-          <Ionicons name='location-outline' size={18} color='#000' />
-        </View>
-        <View style={styles.addressInfo}>
-          <Text style={styles.addressText}>Magdalenenstraße 21</Text>
-          <Text style={styles.cityText}>Münster</Text>
-        </View>
-      </TouchableOpacity>
+      {/* Content */}
+      <View style={styles.content}>
+        {/* Use Current Location */}
+        <TouchableOpacity style={styles.locationItem}>
+          <View style={styles.locationItemIcon}>
+            <Ionicons name='locate-outline' size={18} color='#000' />
+          </View>
+          <Text style={styles.locationText}>Use my current location</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity style={styles.locationItem}>
-        <View style={styles.locationItemIcon}>
-          <Ionicons name='location-outline' size={18} color='#000' />
-        </View>
-        <View style={styles.addressInfo}>
-          <Text style={styles.addressText}>Schonebecker Weg 57A</Text>
-          <Text style={styles.cityText}>Münster</Text>
-        </View>
-      </TouchableOpacity>
+        {/* Saved Addresses */}
+        <TouchableOpacity style={styles.locationItem}>
+          <View style={styles.locationItemIcon}>
+            <Ionicons name='location-outline' size={18} color='#000' />
+          </View>
+          <View style={styles.addressInfo}>
+            <Text style={styles.addressText}>Magdalenenstraße 21</Text>
+            <Text style={styles.cityText}>Münster</Text>
+          </View>
+        </TouchableOpacity>
 
-      {/* Add New Address */}
-      <TouchableOpacity style={styles.locationItem}>
-        <View style={styles.locationItemIcon}>
-          <Ionicons name='add' size={18} color='#000' />
-        </View>
-        <Text style={styles.locationText}>Add new address</Text>
-      </TouchableOpacity>
+        <TouchableOpacity style={styles.locationItem}>
+          <View style={styles.locationItemIcon}>
+            <Ionicons name='location-outline' size={18} color='#000' />
+          </View>
+          <View style={styles.addressInfo}>
+            <Text style={styles.addressText}>Schonebecker Weg 57A</Text>
+            <Text style={styles.cityText}>Münster</Text>
+          </View>
+        </TouchableOpacity>
 
-      {/* My Addresses */}
-      <TouchableOpacity style={styles.locationItem}>
-        <View style={styles.locationItemIcon}>
-          <Ionicons name='list-outline' size={18} color='#000' />
-        </View>
-        <Text style={styles.locationText}>My addresses</Text>
-      </TouchableOpacity>
+        {/* Add New Address */}
+        <TouchableOpacity style={styles.locationItem}>
+          <View style={styles.locationItemIcon}>
+            <Ionicons name='add' size={18} color='#000' />
+          </View>
+          <Text style={styles.locationText}>Add new address</Text>
+        </TouchableOpacity>
 
-      {/* Browse All Cities */}
-      <TouchableOpacity
-        style={[styles.locationItem, { paddingLeft: 10, gap: 22 }]}
-      >
-        <Ionicons name='map-outline' size={18} color='#009de0' />
-        <View style={styles.addressInfo}>
-          <Text style={styles.browseCitiesText}>Browse all Wolt cities</Text>
-          <Text style={styles.browseCitiesSubtext}>Münster</Text>
-        </View>
-      </TouchableOpacity>
+        {/* My Addresses */}
+        <TouchableOpacity style={styles.locationItem}>
+          <View style={styles.locationItemIcon}>
+            <Ionicons name='list-outline' size={18} color='#000' />
+          </View>
+          <Text style={styles.locationText}>My addresses</Text>
+        </TouchableOpacity>
+
+        {/* Browse All Cities */}
+        <TouchableOpacity
+          style={[styles.locationItem, { paddingLeft: 10, gap: 22 }]}
+        >
+          <Ionicons name='map-outline' size={18} color='#009de0' />
+          <View style={styles.addressInfo}>
+            <Text style={styles.browseCitiesText}>Browse all Wolt cities</Text>
+            <Text style={styles.browseCitiesSubtext}>Münster</Text>
+          </View>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
+
+export default Page;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    padding: 20,
+  },
+
+  /* Header */
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
   },
   title: {
     fontFamily: Fonts.brandBold,
     fontSize: 32,
-    fontWeight: 900,
-    marginBottom: 12,
+    fontWeight: '900',
+  },
+  closeButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.light,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  /* Content */
+  content: {
+    flex: 1,
+    padding: 20,
   },
   locationItem: {
     flexDirection: 'row',
@@ -117,5 +155,3 @@ const styles = StyleSheet.create({
     color: Colors.secondary,
   },
 });
-
-export default Page;
