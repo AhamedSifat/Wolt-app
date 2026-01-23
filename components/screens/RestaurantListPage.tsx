@@ -1,9 +1,10 @@
 import { View, Text, StyleSheet } from 'react-native';
 import React from 'react';
-import CategoryList from '../CategoryList';
+import { CategoryList } from '../CategoryList';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Fonts } from '@/constants/theme';
+import RestaurantList from '../RestaurantList';
 
 export default function RestaurantListPage() {
   const inserts = useSafeAreaInsets();
@@ -17,7 +18,7 @@ export default function RestaurantListPage() {
         <Text style={styles.pageTitle}>Restaurant</Text>
         <CategoryList />
         <Text style={styles.allRestaurantsTitle}> All restaurants</Text>
-        <CategoryList />
+        <RestaurantList />
       </Animated.ScrollView>
     </View>
   );
