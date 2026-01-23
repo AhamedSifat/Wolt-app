@@ -19,7 +19,7 @@ const Layout = () => {
           title: 'Restaurants',
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name='restaurant' color={color} size={size} />
+            <Ionicons name='restaurant' color={color} size={size} />
           ),
         }}
       />
@@ -55,8 +55,8 @@ const Layout = () => {
         options={{
           title: 'Search',
           tabBarIcon: ({ color, size, focused }) => (
-            <FontAwesome5
-              name={focused ? 'search-location' : 'search'}
+            <Ionicons
+              name={focused ? 'search' : 'search-outline'}
               color={color}
               size={size}
             />
