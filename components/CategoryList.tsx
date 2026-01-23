@@ -11,7 +11,7 @@ import {
 
 export const CategoryList = () => {
   const renderCategory = ({ item }: { item: (typeof categories)[0] }) => (
-    <TouchableOpacity style={styles.categoryCard}>
+    <TouchableOpacity style={styles.categoryCard} activeOpacity={0.8}>
       <View
         style={[
           styles.categoryImageContainer,
@@ -21,7 +21,9 @@ export const CategoryList = () => {
         <Image source={item.image} style={styles.categoryImage} />
       </View>
       <View style={styles.categoryInfo}>
-        <Text style={styles.categoryName}>{item.name}</Text>
+        <Text style={styles.categoryName} numberOfLines={1}>
+          {item.name}
+        </Text>
         <Text style={styles.categoryPlaces}>{item.placesCount} places</Text>
       </View>
     </TouchableOpacity>
@@ -31,7 +33,7 @@ export const CategoryList = () => {
     <View style={styles.categoriesSection}>
       <View style={styles.categoriesHeader}>
         <Text style={styles.categoriesTitle}>Categories</Text>
-        <TouchableOpacity style={styles.seeAllButton}>
+        <TouchableOpacity style={styles.seeAllButton} activeOpacity={0.7}>
           <Text style={styles.seeAll}>See all</Text>
         </TouchableOpacity>
       </View>
@@ -49,68 +51,70 @@ export const CategoryList = () => {
 
 const styles = StyleSheet.create({
   categoriesSection: {
-    marginBottom: 24,
+    marginBottom: 32,
   },
   categoriesHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
-    paddingHorizontal: 16,
+    marginBottom: 16,
+    paddingHorizontal: 20,
   },
   categoriesTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginVertical: 6,
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1a1a1a',
   },
   seeAll: {
     fontSize: 14,
     color: Colors.secondary,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   seeAllButton: {
-    padding: 8,
+    paddingVertical: 8,
     paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: Colors.primaryLight,
+    borderRadius: 20,
+    backgroundColor: '#FFF5F0',
   },
   categoriesList: {
     gap: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
   },
   categoryCard: {
-    width: 130,
-    borderRadius: 12,
+    width: 140,
+    borderRadius: 16,
     overflow: 'hidden',
     backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
     marginVertical: 8,
-    boxShadow: '0px 4px 2px -2px rgba(0, 0, 0, 0.2)',
-    elevation: 2,
   },
   categoryImageContainer: {
-    padding: 12,
+    padding: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   categoryImage: {
-    width: 106,
-    height: 106,
-    borderRadius: 8,
+    width: 108,
+    height: 108,
+    borderRadius: 12,
   },
   categoryInfo: {
     backgroundColor: '#fff',
     padding: 12,
-    paddingTop: 4,
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.light,
+    gap: 2,
   },
   categoryName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
-    marginBottom: 2,
+    color: '#1a1a1a',
   },
   categoryPlaces: {
     fontSize: 12,
-    color: Colors.muted,
+    color: '#999',
+    fontWeight: '500',
   },
 });
