@@ -1,11 +1,17 @@
 import { Colors } from '@/constants/theme';
-import { Stack } from 'expo-router';
+import { Stack } from '@/components/Stack';
+import Transition from 'react-native-screen-transitions';
 
 const Layout = () => {
   return (
     <Stack>
       <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
-      <Stack.Screen name='(modal)/map' />
+      <Stack.Screen
+        name='(modal)/(restaurant)/[id]'
+        options={{
+          ...Transition.Presets.DraggableCard(),
+        }}
+      />
       <Stack.Screen
         name='(modal)/location'
         options={{

@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Link } from 'expo-router';
 
 const RestaurantList = () => {
   const { data: restaurants, isLoading, error } = useRestaurants();
@@ -37,43 +38,51 @@ const RestaurantList = () => {
   return (
     <View style={styles.listContainer}>
       {restaurants?.map((item, index) => (
-        <TouchableOpacity key={item.id} activeOpacity={0.7}>
-          <View style={styles.card}>
-            <View style={styles.imageContainer}>
-              <Image source={item.image!} style={styles.image} />
-              <LinearGradient
-                colors={['transparent', 'rgba(0,0,0,0.3)']}
-                style={styles.imageGradient}
-              />
-              <View style={styles.badge}>
-                <Ionicons name='star' size={12} color='#FFD700' />
-                <Text style={styles.badgeText}>4.{index + 5}</Text>
-              </View>
-            </View>
-            <View style={styles.info}>
-              <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.description} numberOfLines={2}>
-                {item.description}
-              </Text>
-              <View style={styles.metadata}>
-                <View style={styles.metadataItem}>
-                  <Ionicons name='bicycle' size={16} color={Colors.secondary} />
-                  <Text style={styles.metadataText}>
-                    €{item.deliveryFee.toFixed(2)}
+        <View key={item.id}>
+          <Link href={`/(modal)/(restaurant)/${item.id}`} asChild>
+            <TouchableOpacity activeOpacity={0.7}>
+              <View style={styles.card}>
+                <View style={styles.imageContainer}>
+                  <Image source={item.image!} style={styles.image} />
+                  <LinearGradient
+                    colors={['transparent', 'rgba(0,0,0,0.3)']}
+                    style={styles.imageGradient}
+                  />
+                  <View style={styles.badge}>
+                    <Ionicons name='star' size={12} color='#FFD700' />
+                    <Text style={styles.badgeText}>4.{index + 5}</Text>
+                  </View>
+                </View>
+                <View style={styles.info}>
+                  <Text style={styles.name}>{item.name}</Text>
+                  <Text style={styles.description} numberOfLines={2}>
+                    {item.description}
                   </Text>
-                </View>
-                <Text style={styles.dot}>•</Text>
-                <View style={styles.metadataItem}>
-                  <Text style={styles.priceLevel}>€€</Text>
-                </View>
-                <Text style={styles.dot}>•</Text>
-                <View style={styles.metadataItem}>
-                  <Text style={styles.deliveryTime}>20-30 min</Text>
+                  <View style={styles.metadata}>
+                    <View style={styles.metadataItem}>
+                      <Ionicons
+                        name='bicycle'
+                        size={16}
+                        color={Colors.secondary}
+                      />
+                      <Text style={styles.metadataText}>
+                        €{item.deliveryFee.toFixed(2)}
+                      </Text>
+                    </View>
+                    <Text style={styles.dot}>•</Text>
+                    <View style={styles.metadataItem}>
+                      <Text style={styles.priceLevel}>€€</Text>
+                    </View>
+                    <Text style={styles.dot}>•</Text>
+                    <View style={styles.metadataItem}>
+                      <Text style={styles.deliveryTime}>20-30 min</Text>
+                    </View>
+                  </View>
                 </View>
               </View>
-            </View>
-          </View>
-        </TouchableOpacity>
+            </TouchableOpacity>
+          </Link>
+        </View>
       ))}
     </View>
   );
