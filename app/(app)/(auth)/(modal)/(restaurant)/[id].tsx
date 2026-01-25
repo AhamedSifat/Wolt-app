@@ -26,6 +26,7 @@ import { Dish } from '@/data/restaurant_menu';
 import { MenuItem } from '@/components/MenuItem';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
+import RestaurantDetailsHeader from '@/components/RestaurantDetailsHeader';
 
 const { width } = Dimensions.get('window');
 const AnimatedSectionList = Animated.createAnimatedComponent(SectionList<Dish>);
@@ -116,6 +117,9 @@ const Restaurant = () => {
         style={[styles.backgroundImage, parallaxStyle]}
       />
       <Animated.View style={[styles.whiteOverlay, overlayStyle]} />
+      <View style={{ zIndex: 10 }}>
+        <RestaurantDetailsHeader scrollOffset={scrollOffset} />
+      </View>
       <AnimatedSectionList
         ref={sectionListRef}
         sections={sections}
