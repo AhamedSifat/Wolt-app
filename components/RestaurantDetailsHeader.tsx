@@ -1,3 +1,6 @@
+// ==========================================
+// RestaurantDetailsHeader.tsx
+// ==========================================
 import { Colors } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -24,8 +27,8 @@ interface RestaurantHeaderProps {
   scrollOffset: SharedValue<number>;
 }
 
-const SCROLL_THRESHOLD_START = 50;
-const SCROLL_THRESHOLD_END = 80;
+const SCROLL_THRESHOLD_START = 40;
+const SCROLL_THRESHOLD_END = 100;
 
 const RestaurantDetailsHeader = ({ scrollOffset }: RestaurantHeaderProps) => {
   const insets = useSafeAreaInsets();
@@ -36,14 +39,14 @@ const RestaurantDetailsHeader = ({ scrollOffset }: RestaurantHeaderProps) => {
     const backgroundOpacity = interpolate(
       scrollOffset.value,
       [SCROLL_THRESHOLD_START, SCROLL_THRESHOLD_END],
-      [0, 1],
+      [0, 0.98],
       Extrapolation.CLAMP,
     );
 
     const shadowOpacity = interpolate(
       scrollOffset.value,
       [SCROLL_THRESHOLD_START, SCROLL_THRESHOLD_END],
-      [0, 0.1],
+      [0, 0.08],
       Extrapolation.CLAMP,
     );
 
@@ -53,64 +56,73 @@ const RestaurantDetailsHeader = ({ scrollOffset }: RestaurantHeaderProps) => {
         shadowOpacity,
       }),
       ...(Platform.OS === 'android' && {
-        elevation: shadowOpacity * 10,
+        elevation: shadowOpacity * 12,
       }),
     };
   });
 
   const searchBarStyle = useAnimatedStyle(() => {
+    const scale = interpolate(
+      scrollOffset.value,
+      [0, SCROLL_THRESHOLD_START],
+      [0.98, 1],
+      Extrapolation.CLAMP,
+    );
+
     const backgroundOpacity = interpolate(
       scrollOffset.value,
       [0, SCROLL_THRESHOLD_START],
-      [0.9, 1],
+      [0.85, 0.95],
       Extrapolation.CLAMP,
     );
 
     return {
-      backgroundColor: `rgba(230, 230, 230, ${backgroundOpacity})`,
+      transform: [{ scale }],
+      backgroundColor: `rgba(242, 242, 247, ${backgroundOpacity})`,
     };
   });
 
   const buttonStyle = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
-      [0, SCROLL_THRESHOLD_END],
+      [0, SCROLL_THRESHOLD_END * 0.7],
       [1, 0],
+      Extrapolation.CLAMP,
+    );
+
+    const scale = interpolate(
+      scrollOffset.value,
+      [0, SCROLL_THRESHOLD_END * 0.7],
+      [1, 0.85],
       Extrapolation.CLAMP,
     );
 
     return {
       opacity,
+      transform: [{ scale }],
     };
   });
 
   const buttonStyle2 = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
-      [SCROLL_THRESHOLD_START * 0.3, SCROLL_THRESHOLD_END],
+      [SCROLL_THRESHOLD_START * 0.5, SCROLL_THRESHOLD_END],
       [0, 1],
+      Extrapolation.CLAMP,
+    );
+
+    const scale = interpolate(
+      scrollOffset.value,
+      [SCROLL_THRESHOLD_START * 0.5, SCROLL_THRESHOLD_END],
+      [0.85, 1],
       Extrapolation.CLAMP,
     );
 
     return {
       opacity,
+      transform: [{ scale }],
     };
   });
-
-  const handleMoreInfo = () => {
-    setMenuVisible(false);
-    console.log('More info pressed');
-  };
-
-  const handleAddToFavorites = () => {
-    setMenuVisible(false);
-    console.log('Add to favorites pressed');
-  };
-
-  const handleShare = () => {
-    setMenuVisible(false);
-    console.log('Share venue pressed');
-  };
 
   return (
     <>
@@ -121,40 +133,46 @@ const RestaurantDetailsHeader = ({ scrollOffset }: RestaurantHeaderProps) => {
           { paddingTop: insets.top },
         ]}
       >
-        <View style={[styles.headerContent]}>
+        <View style={styles.headerContent}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
+            activeOpacity={0.7}
           >
-            <Ionicons name='chevron-back' size={25} />
+            <Ionicons name='chevron-back' size={26} color='#000' />
           </TouchableOpacity>
 
           <Animated.View style={[styles.searchBar, searchBarStyle]}>
-            <Ionicons name='search' size={20} color={Colors.muted} />
+            <Ionicons name='search' size={20} color='#8E8E93' />
             <TextInput
               style={styles.searchInput}
-              placeholder='Search'
-              placeholderTextColor={Colors.muted}
+              placeholder='Search menu'
+              placeholderTextColor='#8E8E93'
             />
           </Animated.View>
 
           <View style={{ width: 40, height: 40 }} />
 
           <Animated.View style={[styles.iconButton, buttonStyle]}>
-            <TouchableOpacity onPress={() => console.log('Heart pressed')}>
-              <Ionicons name='heart-outline' size={24} />
+            <TouchableOpacity
+              onPress={() => console.log('Heart pressed')}
+              activeOpacity={0.7}
+            >
+              <Ionicons name='heart-outline' size={24} color='#000' />
             </TouchableOpacity>
           </Animated.View>
 
           <Animated.View style={[styles.iconButton, buttonStyle2]}>
-            <TouchableOpacity onPress={() => setMenuVisible(true)}>
-              <Ionicons name='ellipsis-horizontal' size={24} />
+            <TouchableOpacity
+              onPress={() => setMenuVisible(true)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name='ellipsis-horizontal' size={24} color='#000' />
             </TouchableOpacity>
           </Animated.View>
         </View>
       </Animated.View>
 
-      {/* Cross-platform Menu Modal */}
       <Modal
         visible={menuVisible}
         transparent
@@ -165,13 +183,22 @@ const RestaurantDetailsHeader = ({ scrollOffset }: RestaurantHeaderProps) => {
           style={styles.modalOverlay}
           onPress={() => setMenuVisible(false)}
         >
-          <View style={styles.menuContainer}>
-            <TouchableOpacity style={styles.menuItem} onPress={handleMoreInfo}>
-              <Ionicons
-                name='information-circle'
-                size={20}
-                color={Colors.dark}
-              />
+          <Pressable
+            style={styles.menuContainer}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => setMenuVisible(false)}
+              activeOpacity={0.6}
+            >
+              <View style={styles.menuIconContainer}>
+                <Ionicons
+                  name='information-circle-outline'
+                  size={22}
+                  color={Colors.secondary}
+                />
+              </View>
               <Text style={styles.menuItemText}>More info</Text>
             </TouchableOpacity>
 
@@ -179,19 +206,32 @@ const RestaurantDetailsHeader = ({ scrollOffset }: RestaurantHeaderProps) => {
 
             <TouchableOpacity
               style={styles.menuItem}
-              onPress={handleAddToFavorites}
+              onPress={() => setMenuVisible(false)}
+              activeOpacity={0.6}
             >
-              <Ionicons name='heart-outline' size={20} color={Colors.dark} />
+              <View style={styles.menuIconContainer}>
+                <Ionicons name='heart-outline' size={22} color='#FF3B30' />
+              </View>
               <Text style={styles.menuItemText}>Add to favorites</Text>
             </TouchableOpacity>
 
             <View style={styles.menuDivider} />
 
-            <TouchableOpacity style={styles.menuItem} onPress={handleShare}>
-              <Ionicons name='share-outline' size={20} color={Colors.dark} />
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => setMenuVisible(false)}
+              activeOpacity={0.6}
+            >
+              <View style={styles.menuIconContainer}>
+                <Ionicons
+                  name='share-outline'
+                  size={22}
+                  color={Colors.secondary}
+                />
+              </View>
               <Text style={styles.menuItemText}>Share venue</Text>
             </TouchableOpacity>
-          </View>
+          </Pressable>
         </Pressable>
       </Modal>
     </>
@@ -208,8 +248,8 @@ const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowRadius: 2,
+        shadowOffset: { width: 0, height: 2 },
+        shadowRadius: 8,
       },
       android: {
         elevation: 4,
@@ -220,25 +260,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
+    paddingVertical: 10,
+    gap: 10,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.light,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.12,
+        shadowRadius: 8,
       },
       android: {
-        elevation: 4,
+        elevation: 3,
       },
     }),
   },
@@ -246,78 +286,88 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     alignItems: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 12,
     gap: 8,
   },
   searchInput: {
-    fontSize: 15,
+    fontSize: 16,
     flex: 1,
     padding: 0,
     margin: 0,
     includeFontPadding: false,
+    color: '#000',
   },
   iconButton: {
     position: 'absolute',
-    top: 12,
+    top: 10,
     right: 16,
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.light,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.12,
+        shadowRadius: 8,
       },
       android: {
-        elevation: 4,
+        elevation: 3,
       },
     }),
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'flex-start',
     alignItems: 'flex-end',
-    paddingTop: 60,
+    paddingTop: 64,
     paddingRight: 16,
   },
   menuContainer: {
     backgroundColor: '#fff',
-    borderRadius: 12,
-    minWidth: 200,
+    borderRadius: 16,
+    minWidth: 220,
+    overflow: 'hidden',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.2,
+        shadowRadius: 16,
       },
       android: {
-        elevation: 8,
+        elevation: 12,
       },
     }),
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 14,
     paddingHorizontal: 16,
     gap: 12,
+    backgroundColor: '#fff',
+  },
+  menuIconContainer: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   menuItemText: {
     fontSize: 16,
-    color: Colors.dark,
+    color: '#000',
+    fontWeight: '500',
   },
   menuDivider: {
-    height: 1,
-    backgroundColor: '#e0e0e0',
+    height: 0.5,
+    backgroundColor: '#E5E5EA',
     marginHorizontal: 16,
   },
 });

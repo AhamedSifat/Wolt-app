@@ -8,6 +8,7 @@ import {
   Dimensions,
   TouchableOpacity,
   Image,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Colors } from '@/constants/theme';
@@ -30,7 +31,7 @@ import RestaurantDetailsHeader from '@/components/RestaurantDetailsHeader';
 
 const { width } = Dimensions.get('window');
 const AnimatedSectionList = Animated.createAnimatedComponent(SectionList<Dish>);
-const IMAGE_HEIGHT = 300;
+const IMAGE_HEIGHT = 320;
 
 const Restaurant = () => {
   const { id } = useLocalSearchParams();
@@ -39,7 +40,6 @@ const Restaurant = () => {
   const categoryScrollRef = useRef<ScrollView>(null);
   const scrollOffset = useSharedValue(0);
   const insets = useSafeAreaInsets();
-  const categoryTabWidth = 100;
 
   const { data: restaurant, isLoading: restaurantLoading } = useRestaurant(
     id as string,
@@ -64,27 +64,36 @@ const Restaurant = () => {
   const parallaxStyle = useAnimatedStyle(() => {
     const scale = interpolate(
       scrollOffset.value,
-      [-100, 0],
-      [1.5, 1],
+      [-150, 0],
+      [2, 1],
       Extrapolation.CLAMP,
     );
 
     const translateY = interpolate(
       scrollOffset.value,
-      [0, 400],
-      [0, -150],
+      [0, 300],
+      [0, -100],
+      Extrapolation.CLAMP,
+    );
+
+    const opacity = interpolate(
+      scrollOffset.value,
+      [0, 200],
+      [1, 0.4],
       Extrapolation.CLAMP,
     );
 
     return {
       transform: [{ scale }, { translateY }],
+      opacity,
     };
   });
+
   const overlayStyle = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollOffset.value,
-      [0, 70],
-      [0, 1],
+      [0, 100],
+      [0, 0.85],
       Extrapolation.CLAMP,
     );
 
@@ -95,7 +104,7 @@ const Restaurant = () => {
 
   if (isLoading) {
     return (
-      <View>
+      <View style={styles.loadingContainer}>
         <ActivityIndicator size='large' color={Colors.secondary} />
       </View>
     );
@@ -103,8 +112,8 @@ const Restaurant = () => {
 
   if (!restaurant) {
     return (
-      <View>
-        <Text>Restaurant not found</Text>
+      <View style={styles.loadingContainer}>
+        <Text style={styles.errorText}>Restaurant not found</Text>
       </View>
     );
   }
@@ -117,15 +126,17 @@ const Restaurant = () => {
         style={[styles.backgroundImage, parallaxStyle]}
       />
       <Animated.View style={[styles.whiteOverlay, overlayStyle]} />
+
       <View style={{ zIndex: 10 }}>
         <RestaurantDetailsHeader scrollOffset={scrollOffset} />
       </View>
+
       <AnimatedSectionList
         ref={sectionListRef}
         sections={sections}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
-        showsHorizontalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
@@ -142,63 +153,87 @@ const Restaurant = () => {
 
             <View style={styles.whiteContentContainer}>
               <Svg
-                height={30}
+                height={40}
                 width={width}
-                viewBox={`0 0 ${width} 30`}
-                style={{ position: 'absolute', top: -29, left: 0 }}
+                viewBox={`0 0 ${width} 40`}
+                style={styles.curvedTop}
               >
                 <Path
-                  d={`M 0,30 Q ${width / 2},0 ${width},30 L ${width},30 L 0,30 Z`}
+                  d={`M 0,40 Q ${width / 2},0 ${width},40 L ${width},40 L 0,40 Z`}
                   fill='#fff'
                 />
               </Svg>
 
               <View style={styles.logoContainer}>
-                <Image source={restaurant.image!} style={styles.logo} />
+                <View style={styles.logoShadow}>
+                  <Image source={restaurant.image!} style={styles.logo} />
+                </View>
               </View>
 
-              {/* Restaurant Info */}
               <View style={styles.restaurantInfo}>
                 <Text style={styles.restaurantName}>{restaurant.name}</Text>
+
                 <View style={styles.infoRow}>
-                  <Ionicons name='star-outline' size={16} color='#666' />
-                  <Text style={styles.infoText}>{restaurant.rating}</Text>
+                  <View style={styles.ratingContainer}>
+                    <Ionicons name='star' size={16} color='#FFB800' />
+                    <Text style={styles.ratingText}>{restaurant.rating}</Text>
+                  </View>
                   <Text style={styles.infoDot}>•</Text>
                   <Text style={styles.infoText}>Open until 21:30</Text>
-                  <Text style={styles.infoDot}>•</Text>
+                </View>
+
+                <View style={styles.infoRow}>
                   <Text style={styles.infoText}>
                     Min. order {restaurant.minOrder.toFixed(2)} €
                   </Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Ionicons name='bicycle-outline' size={16} color='#666' />
-                  <Text style={styles.infoText}>
-                    {restaurant.deliveryFee.toFixed(2)} €
-                  </Text>
                   <Text style={styles.infoDot}>•</Text>
+                  <View style={styles.deliveryFeeContainer}>
+                    <Ionicons name='bicycle-outline' size={16} color='#666' />
+                    <Text style={styles.infoText}>
+                      {restaurant.deliveryFee.toFixed(2)} €
+                    </Text>
+                  </View>
                   <TouchableOpacity>
                     <Text style={styles.moreLink}>More</Text>
                   </TouchableOpacity>
                 </View>
               </View>
 
-              {/* Delivery Info */}
               <View style={styles.deliveryInfo}>
-                <TouchableOpacity style={styles.deliveryButton}>
-                  <Ionicons name='bicycle' size={16} color='#009de0' />
+                <TouchableOpacity
+                  style={styles.deliveryButton}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name='bicycle' size={18} color={Colors.secondary} />
                   <Text style={styles.deliveryText}>
                     Delivery {restaurant.deliveryTime}
                   </Text>
-                  <Ionicons name='chevron-down' size={16} color='#009de0' />
+                  <Ionicons
+                    name='chevron-down'
+                    size={16}
+                    color={Colors.secondary}
+                  />
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.iconButtonSmall}>
-                  <Ionicons name='people-outline' size={20} color='#009de0' />
+
+                <TouchableOpacity
+                  style={styles.iconButtonSmall}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name='people-outline'
+                    size={22}
+                    color={Colors.secondary}
+                  />
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.iconButtonSmall}>
+
+                <TouchableOpacity
+                  style={styles.iconButtonSmall}
+                  activeOpacity={0.7}
+                >
                   <Ionicons
                     name='share-social-outline'
-                    size={20}
-                    color='#009de0'
+                    size={22}
+                    color={Colors.secondary}
                   />
                 </TouchableOpacity>
               </View>
@@ -215,7 +250,18 @@ export default Restaurant;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#F8F8F8',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8F8F8',
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#666',
+    fontWeight: '500',
   },
   backgroundImage: {
     position: 'absolute',
@@ -225,7 +271,6 @@ const styles = StyleSheet.create({
     width,
     height: IMAGE_HEIGHT,
   },
-
   whiteOverlay: {
     position: 'absolute',
     top: 0,
@@ -233,134 +278,141 @@ const styles = StyleSheet.create({
     right: 0,
     width,
     height: IMAGE_HEIGHT,
-    backgroundColor: Colors.background,
+    backgroundColor: '#fff',
   },
-
   sectionHeader: {
-    padding: 16,
-    backgroundColor: Colors.background,
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 12,
+    backgroundColor: '#fff',
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 700,
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#000',
     marginBottom: 4,
+    letterSpacing: -0.3,
   },
   sectionSubtitle: {
     fontSize: 14,
-    color: Colors.muted,
+    color: '#666',
+    lineHeight: 20,
   },
   imageSpacer: {
-    height: IMAGE_HEIGHT - 60,
+    height: IMAGE_HEIGHT - 80,
   },
   whiteContentContainer: {
     backgroundColor: '#fff',
-    marginTop: -30,
-    paddingTop: 30,
+    marginTop: -40,
+    paddingTop: 40,
     overflow: 'visible',
+  },
+  curvedTop: {
+    position: 'absolute',
+    top: -39,
+    left: 0,
   },
   logoContainer: {
     alignItems: 'center',
-    marginTop: -60,
-    marginBottom: 16,
+    marginTop: -70,
+    marginBottom: 20,
+  },
+  logoShadow: {
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.25,
+        shadowRadius: 12,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
   },
   logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 16,
-    backgroundColor: Colors.background,
-    borderWidth: 3,
-    borderColor: Colors.background,
-    boxShadow: '0px 4px 10px 2px rgba(0, 0, 0, 0.3)',
+    width: 90,
+    height: 90,
+    borderRadius: 20,
+    backgroundColor: '#fff',
+    borderWidth: 4,
+    borderColor: '#fff',
   },
-
   restaurantInfo: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   restaurantName: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     color: '#000',
-    marginBottom: 8,
+    marginBottom: 12,
+    letterSpacing: -0.5,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
+    gap: 8,
+    marginBottom: 6,
+  },
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  ratingText: {
+    fontSize: 14,
+    color: '#000',
+    fontWeight: '600',
   },
   infoText: {
     fontSize: 14,
     color: '#666',
   },
+  deliveryFeeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   infoDot: {
     fontSize: 14,
-    color: '#999',
+    color: '#BDBDBD',
   },
   moreLink: {
     fontSize: 14,
     color: Colors.secondary,
     fontWeight: '600',
+    marginLeft: 4,
   },
   deliveryInfo: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    gap: 8,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    gap: 10,
   },
   deliveryButton: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f0f9ff',
-    paddingVertical: 12,
+    backgroundColor: '#E8F5FA',
+    paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 8,
-    gap: 6,
+    borderRadius: 12,
+    gap: 8,
   },
   deliveryText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.secondary,
     fontWeight: '600',
   },
   iconButtonSmall: {
-    width: 44,
-    height: 44,
-    borderRadius: 8,
-    backgroundColor: '#f0f9ff',
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#E8F5FA',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  stickyTabsOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    zIndex: 100,
-    backgroundColor: '#fff',
-  },
-  categoryTabsContainer: {
-    boxShadow: '0px 4px 2px -2px rgba(0, 0, 0, 0.1)',
-  },
-  categoryTabs: {
-    paddingTop: 12,
-    paddingHorizontal: 16,
-    gap: 20,
-  },
-  categoryTab: {
-    paddingBottom: 12,
-  },
-  categoryTabActive: {
-    borderBottomWidth: 3,
-    borderBottomColor: Colors.secondary,
-  },
-  categoryTabText: {
-    fontSize: 15,
-    color: Colors.muted,
-    fontWeight: 500,
-  },
-  categoryTabTextActive: {
-    color: Colors.secondary,
-    fontWeight: 600,
   },
 });
