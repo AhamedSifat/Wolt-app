@@ -1,3 +1,4 @@
+import ViewOrderButton from '@/components/buttons/ViewOrderButton';
 import { MenuItem } from '@/components/MenuItem';
 import RestaurantDetailsHeader from '@/components/RestaurantDetailsHeader';
 import { Colors } from '@/constants/theme';
@@ -367,6 +368,8 @@ const Restaurant = () => {
           </>
         }
       />
+
+      <ViewOrderButton restaurant={restaurant} />
     </View>
   );
 };
