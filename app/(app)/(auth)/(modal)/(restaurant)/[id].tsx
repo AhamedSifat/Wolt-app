@@ -50,6 +50,7 @@ const Restaurant = () => {
   );
   const { data: menu, isLoading: menuLoading } = useMenu(id as string);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const sections =
     menu?.map((category) => ({
       title: category.category,
