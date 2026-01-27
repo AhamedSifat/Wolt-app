@@ -56,6 +56,14 @@ const Layout = () => {
           },
         }}
       />
+
+      <Stack.Screen
+        name='order'
+        options={{
+          enableTransitions: true,
+          ...Transition.Presets.SharedXImage,
+        }}
+      />
     </Stack>
   );
 };
